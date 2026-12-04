@@ -1,0 +1,18 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "XA4QP9WB8T.com.prostodot.player",
+          "XA4QP9WB8T.com.prostodot.player.macos"
+        ],
+        "components": [
+          {
+            "/": "/releases/apps-web/",
+            "#": "share=?*"
+          }
+        ]
+      }
+    ]
+  }
+}

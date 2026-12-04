@@ -1,0 +1,28 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.prostodot.player",
+      "sha256_cert_fingerprints": [
+        "E6:84:B1:A8:44:E0:72:91:DD:D6:E7:13:FD:12:FA:2D:10:E3:F3:24:A8:8B:5E:8B:99:2B:74:DD:7B:26:01:51"
+      ]
+    },
+    "relation_extensions": {
+      "delegate_permission/common.handle_all_urls": {
+        "dynamic_app_link_components": [
+          {
+            "/": "/releases/apps-web/",
+            "#": "share=?*"
+          },
+          {
+            "/": "*",
+            "exclude": true
+          }
+        ]
+      }
+    }
+  }
+]
