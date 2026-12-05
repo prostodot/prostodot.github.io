@@ -8,7 +8,7 @@
         ],
         "components": [
           {
-            "/": "/releases/apps-web/",
+            "/": "/releases/space-web/",
             "#": "share=?*"
           }
         ]

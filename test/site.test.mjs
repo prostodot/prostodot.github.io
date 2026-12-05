@@ -6,43 +6,43 @@ import { gunzipSync } from 'node:zlib';
 const readPage = (route = '') =>
   readFileSync(new URL(`../dist/${route}index.html`, import.meta.url), 'utf8');
 
-test('посетитель находит Prosto Apps на главной и открывает веб-версию', () => {
+test('посетитель находит Prosto Space на главной и открывает веб-версию', () => {
   const home = readPage();
   assert.match(home, /<html lang="ru"/);
-  assert.match(home, /href="\/products\/prosto-apps\/"[^>]*>.*?<h3[^>]*>Prosto Apps<\/h3>/s);
+  assert.match(home, /href="\/products\/prosto-space\/"[^>]*>.*?<h3[^>]*>Prosto Space<\/h3>/s);
 
-  const product = readPage('products/prosto-apps/');
-  assert.match(product, /<h1[^>]*>Prosto Apps<\/h1>/);
-  assert.match(product, /href="https:\/\/prostodot\.github\.io\/releases\/apps-web\/"[^>]*>Открыть веб-версию<\/a>/);
+  const product = readPage('products/prosto-space/');
+  assert.match(product, /<h1[^>]*>Prosto Space<\/h1>/);
+  assert.match(product, /href="https:\/\/prostodot\.github\.io\/releases\/space-web\/"[^>]*>Открыть веб-версию<\/a>/);
 });
 
 test('посетитель может импортировать виджет магазина по ссылке и QR-коду', () => {
-  const product = readPage('products/prosto-apps/');
-  const fragment = product.match(/href="https:\/\/prostodot\.github\.io\/releases\/apps-web\/#share=([\w-]+)"[^>]*>Импортировать виджет магазина<\/a>/)?.[1];
+  const product = readPage('products/prosto-space/');
+  const fragment = product.match(/href="https:\/\/prostodot\.github\.io\/releases\/space-web\/#share=([\w-]+)"[^>]*>Импортировать виджет магазина<\/a>/)?.[1];
   assert.ok(fragment, 'На странице нужна ссылка на конфигурацию виджета магазина.');
   const store = JSON.parse(gunzipSync(Buffer.from(fragment, 'base64url')).toString('utf8'));
   assert.equal(store.widgets[0].title, 'Магазин виджетов');
-  assert.equal(store.definitions[0].sources.catalog.endpoint, 'https://prostodot.github.io/apps-catalog/widgets.json');
+  assert.equal(store.definitions[0].sources.catalog.endpoint, 'https://prostodot.github.io/space-catalog/widgets.json');
   assert.match(product, /<img[^>]*src="data:image\/png;base64,[^"]+"[^>]*alt="QR-код для импорта виджета магазина"/);
 });
 
 test('первая публикация доступна в блоге и со страницы связанного продукта', () => {
   const postLink = /href="\/blog\/site-launch\/"[^>]*>Открылся сайт Prosto\.<\/a>/;
   assert.match(readPage('blog/'), postLink);
-  assert.match(readPage('products/prosto-apps/'), postLink);
+  assert.match(readPage('products/prosto-space/'), postLink);
 
   const post = readPage('blog/site-launch/');
   assert.match(post, /<h1[^>]*>Открылся сайт Prosto\.<\/h1>/);
   assert.match(post, /<time[^>]*datetime="2026-11-26"/);
   const relatedProducts = post.match(/<section[^>]*aria-labelledby="related-products"[^>]*>(.*?)<\/section>/s)?.[1] ?? '';
-  assert.match(relatedProducts, /href="\/products\/prosto-apps\/"[^>]*>Prosto Apps<\/a>/);
+  assert.match(relatedProducts, /href="\/products\/prosto-space\/"[^>]*>Prosto Space<\/a>/);
 });
 
 test('Apple Universal Links открывают только ссылки с конфигурацией виджетов', () => {
   const association = JSON.parse(readFileSync(new URL('../dist/.well-known/apple-app-site-association', import.meta.url), 'utf8'));
   assert.deepEqual(association.applinks.details, [{
     appIDs: ['XA4QP9WB8T.com.prostodot.player', 'XA4QP9WB8T.com.prostodot.player.macos'],
-    components: [{ '/': '/releases/apps-web/', '#': 'share=?*' }],
+    components: [{ '/': '/releases/space-web/', '#': 'share=?*' }],
   }]);
 });
 
@@ -59,7 +59,7 @@ test('Android App Links привязаны к сертификату релиз�
     relation_extensions: {
       [relation]: {
         dynamic_app_link_components: [
-          { '/': '/releases/apps-web/', '#': 'share=?*' },
+          { '/': '/releases/space-web/', '#': 'share=?*' },
           { '/': '*', exclude: true },
         ],
       },
