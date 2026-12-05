@@ -9,7 +9,11 @@ const readPage = (route = '') =>
 test('посетитель находит Prosto Space на главной и открывает веб-версию', () => {
   const home = readPage();
   assert.match(home, /<html lang="ru"/);
-  assert.match(home, /href="\/products\/prosto-space\/"[^>]*>.*?<h3[^>]*>Prosto Space<\/h3>/s);
+  const content = home.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? '';
+  assert.match(content, /<h1[^>]*>Продукты<\/h1>/);
+  assert.match(content, /<a[^>]*href="\/products\/prosto-space\/"[^>]*>\s*<h2[^>]*>Prosto Space<\/h2>/s);
+  assert.equal((home.match(/href="\/blog\/"[^>]*>Блог<\/a>/g) ?? []).length, 1);
+  assert.doesNotMatch(home, /Смотреть продукты|\/blog\/site-launch\//);
 
   const product = readPage('products/prosto-space/');
   assert.match(product, /<h1[^>]*>Prosto Space<\/h1>/);
