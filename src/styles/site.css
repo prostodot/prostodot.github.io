@@ -226,51 +226,32 @@ img {
 }
 
 .product-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'title arrow'
-    'description arrow';
-  align-content: center;
-  gap: 0.25rem 1rem;
+  display: block;
   block-size: 100%;
-  min-block-size: 6rem;
-  padding: 1.125rem clamp(1.125rem, 3vw, 1.5rem);
+  padding: 1rem clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--line);
-  border-radius: 0.875rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 6px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.24));
   color: var(--ink);
   background: var(--paper);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.product-card::after {
-  grid-area: arrow;
-  align-self: center;
-  inline-size: 0.4375rem;
-  block-size: 0.4375rem;
-  border-block-start: 1.5px solid currentColor;
-  border-inline-end: 1.5px solid currentColor;
-  color: var(--accent);
-  content: '';
-  transform: rotate(45deg);
-}
-
 .product-card:hover {
-  border-color: var(--accent);
   color: var(--ink);
   background: var(--paper-hover);
 }
 
 .product-card h2 {
-  grid-area: title;
   font-size: 1.125rem;
   font-weight: 700;
+  line-height: 1.4;
   letter-spacing: -0.014em;
 }
 
 .product-card p {
-  grid-area: description;
+  margin-block-start: 0.25rem;
   color: var(--muted);
 }
 
