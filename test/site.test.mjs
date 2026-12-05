@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { gunzipSync } from 'node:zlib';
 
 const readPage = (route = '') =>
   readFileSync(new URL(`../dist/${route}index.html`, import.meta.url), 'utf8');
@@ -13,6 +14,16 @@ test('посетитель находит Prosto Apps на главной и о�
   const product = readPage('products/prosto-apps/');
   assert.match(product, /<h1[^>]*>Prosto Apps<\/h1>/);
   assert.match(product, /href="https:\/\/prostodot\.github\.io\/releases\/apps-web\/"[^>]*>Открыть веб-версию<\/a>/);
+});
+
+test('посетитель может импортировать виджет магазина по ссылке и QR-коду', () => {
+  const product = readPage('products/prosto-apps/');
+  const fragment = product.match(/href="https:\/\/prostodot\.github\.io\/releases\/apps-web\/#share=([\w-]+)"[^>]*>Импортировать виджет магазина<\/a>/)?.[1];
+  assert.ok(fragment, 'На странице нужна ссылка на конфигурацию виджета магазина.');
+  const store = JSON.parse(gunzipSync(Buffer.from(fragment, 'base64url')).toString('utf8'));
+  assert.equal(store.widgets[0].title, 'Магазин виджетов');
+  assert.equal(store.definitions[0].sources.catalog.endpoint, 'https://prostodot.github.io/apps-catalog/widgets.json');
+  assert.match(product, /<img[^>]*src="data:image\/png;base64,[^"]+"[^>]*alt="QR-код для импорта виджета магазина"/);
 });
 
 test('первая публикация доступна в блоге и со страницы связанного продукта', () => {

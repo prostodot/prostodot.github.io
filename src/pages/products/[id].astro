@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import QRCode from 'qrcode';
 import PostList from '../../components/PostList.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 
@@ -13,6 +14,12 @@ export const getStaticPaths = (async () =>
 const { product } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
 const { name, description, icon, links } = product.data;
 const { Content } = await render(product);
+const productLinks = await Promise.all(links.map(async (link) => ({
+  ...link,
+  qr: link.qrAlt
+    ? await QRCode.toDataURL(link.url, { errorCorrectionLevel: 'M', margin: 4, width: 480 })
+    : undefined,
+})));
 ---
 <SiteLayout title={`${name} — Prosto.`} description={description}>
   <article class="shell page">
@@ -22,8 +29,11 @@ const { Content } = await render(product);
       <h1>{name}</h1>
       <p>{description}</p>
       <div class="actions">
-        {links.map(({ label, url }, index) => (
-          <a class:list={['button', { 'button-secondary': index > 0 }]} href={url}>{label}</a>
+        {productLinks.map(({ label, url, qr, qrAlt }, index) => (
+          <div>
+            <a class:list={['button', { 'button-secondary': index > 0 }]} href={url}>{label}</a>
+            {qr && <img class="product-qr" src={qr} alt={qrAlt} width="240" height="240" />}
+          </div>
         ))}
       </div>
     </header>

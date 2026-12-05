@@ -260,6 +260,15 @@ img {
   gap: 0.75rem;
 }
 
+.product-qr {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-block-start: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
 .prose {
   max-inline-size: 64ch;
   font-size: 1.125rem;

@@ -10,6 +10,7 @@ const products = defineCollection({
     links: z.array(z.object({
       label: z.string().min(1),
       url: z.url({ protocol: /^https$/ }),
+      qrAlt: z.string().min(1).optional(),
     })).min(1),
     icon: z.string().startsWith('/').optional(),
   }),
