@@ -9,6 +9,11 @@ interface Props {
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const isBlog = Astro.url.pathname.startsWith('/blog/');
+const themes = [
+  { value: 'light', label: 'Светлая' },
+  { value: 'dark', label: 'Тёмная' },
+  { value: 'system', label: 'Системная' },
+];
 ---
 <!doctype html>
 <html lang="ru">
@@ -31,21 +36,65 @@ const isBlog = Astro.url.pathname.startsWith('/blog/');
       }
 
       document.addEventListener('DOMContentLoaded', () => {
-        const control = document.querySelector('#theme');
-        control.value = root.dataset.theme ?? 'system';
-        control.hidden = false;
-        control.addEventListener('change', () => {
-          const theme = control.value;
-          if (theme === 'system') delete root.dataset.theme;
-          else root.dataset.theme = theme;
+        const picker = document.querySelector('#theme-picker');
+        const toggle = picker.querySelector('.theme-toggle');
+        const icon = toggle.querySelector('.theme-icon');
+        const options = picker.querySelector('#theme-options');
+        const choices = options.querySelectorAll('button');
 
-          try {
-            if (theme === 'system') localStorage.removeItem(key);
-            else localStorage.setItem(key, theme);
-          } catch {
-            // The chosen theme applies to the current page.
+        function showTheme(theme) {
+          icon.dataset.icon = theme;
+          for (const choice of choices) {
+            const selected = choice.value === theme;
+            choice.setAttribute('aria-pressed', String(selected));
+            if (selected) {
+              const label = choice.textContent.trim().toLowerCase();
+              toggle.setAttribute('aria-label', `Тема оформления (${label})`);
+            }
+          }
+        }
+
+        function setExpanded(expanded) {
+          options.hidden = !expanded;
+          toggle.setAttribute('aria-expanded', String(expanded));
+        }
+
+        function closeOnExit(event) {
+          if (!options.hidden && !picker.contains(event.target)) setExpanded(false);
+        }
+
+        toggle.addEventListener('click', () => setExpanded(options.hidden));
+        for (const choice of choices) {
+          choice.addEventListener('click', () => {
+            const theme = choice.value;
+            if (theme === 'system') delete root.dataset.theme;
+            else root.dataset.theme = theme;
+
+            try {
+              if (theme === 'system') localStorage.removeItem(key);
+              else localStorage.setItem(key, theme);
+            } catch {
+              // The chosen theme applies to the current page.
+            }
+
+            showTheme(theme);
+            setExpanded(false);
+            toggle.focus();
+          });
+        }
+
+        document.addEventListener('pointerdown', closeOnExit);
+        document.addEventListener('focusin', closeOnExit);
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && !options.hidden) {
+            event.preventDefault();
+            setExpanded(false);
+            toggle.focus();
           }
         });
+
+        showTheme(root.dataset.theme ?? 'system');
+        picker.hidden = false;
       }, { once: true });
     </script>
   </head>
@@ -57,11 +106,19 @@ const isBlog = Astro.url.pathname.startsWith('/blog/');
         <nav aria-label="Основная навигация">
           <a href="/blog/" aria-current={isBlog ? 'location' : undefined}>Блог</a>
         </nav>
-        <select id="theme" class="theme-select" aria-label="Тема" hidden>
-          <option value="system">Системная</option>
-          <option value="light">Светлая</option>
-          <option value="dark">Тёмная</option>
-        </select>
+        <div id="theme-picker" class="theme-picker" hidden>
+          <button type="button" class="theme-toggle" aria-label="Тема оформления" aria-controls="theme-options" aria-expanded="false">
+            <span class="theme-icon" aria-hidden="true"></span>
+          </button>
+          <div id="theme-options" class="theme-options" role="group" aria-label="Темы оформления" hidden>
+            {themes.map(({ value, label }) => (
+              <button type="button" value={value} aria-pressed="false">
+                <span class="theme-icon" data-icon={value} aria-hidden="true"></span>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </header>
     <main id="main" tabindex="-1">
