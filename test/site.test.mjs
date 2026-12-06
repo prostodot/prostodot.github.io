@@ -42,10 +42,10 @@ test('первая публикация доступна в блоге и со �
   assert.match(relatedProducts, /href="\/products\/prosto-space\/"[^>]*>Prosto Space<\/a>/);
 });
 
-test('Apple Universal Links открывают только ссылки с конфигурацией виджетов', () => {
+test('сайт публикует Universal Links для iOS только для ссылок с конфигурацией виджетов', () => {
   const association = JSON.parse(readFileSync(new URL('../dist/.well-known/apple-app-site-association', import.meta.url), 'utf8'));
   assert.deepEqual(association.applinks.details, [{
-    appIDs: ['XA4QP9WB8T.com.prostodot.player', 'XA4QP9WB8T.com.prostodot.player.macos'],
+    appIDs: ['XA4QP9WB8T.com.prostodot.player'],
     components: [{ '/': '/releases/space-web/', '#': 'share=?*' }],
   }]);
 });
